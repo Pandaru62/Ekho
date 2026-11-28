@@ -1,0 +1,19 @@
+[project]
+name = "ekho"
+version = "0.1.0"
+description = "Application d’apprentissage des langues par l’audio."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic",
+    "audioop-lts; python_version >= '3.13'",
+    "edge-tts",
+    "pydub",
+    "sqlalchemy",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]

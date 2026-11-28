@@ -1,0 +1,28 @@
+# Python
+.venv/
+.tools/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Configuration locale
+.env
+.env.*
+!.env.example
+
+# Données générées
+/cache/
+*.mp3
+*.sqlite
+*.sqlite3
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
