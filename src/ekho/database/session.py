@@ -1,9 +1,8 @@
 
-from sqlalchemy import create_engine, event, text
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from ekho.config import DATABASE_URL, STORAGE_DIR
-
 
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
