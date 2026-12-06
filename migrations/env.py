@@ -1,12 +1,12 @@
 from logging.config import fileConfig
-from alembic import context
 
-from ekho.config import DATABASE_URL
-from ekho.database.base import Base
-from ekho.database.session import engine
+from alembic import context
 
 # Register all ORM models in Base.metadata
 import ekho.models  # noqa: F401
+from ekho.config import DATABASE_URL
+from ekho.database.base import Base
+from ekho.database.session import engine
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

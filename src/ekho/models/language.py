@@ -4,9 +4,9 @@ from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ekho.database.base import Base
-from ekho.models.word import Word
 
 if TYPE_CHECKING:
+    from .theme_translation import ThemeTranslation
     from .word import Word
 
 class Language(Base):
@@ -32,14 +32,8 @@ class Language(Base):
         back_populates="language"
     )
     
-if __name__ == "__main__":
-    print(Base.metadata.tables.keys())
-
-    for column in Language.__table__.columns:
-        print(
-            column.name,
-            column.type,
-            column.nullable,
-            column.primary_key,
-            column.unique
-        )
+    theme_translations: Mapped[list["ThemeTranslation"]] = relationship(
+        back_populates="language",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
