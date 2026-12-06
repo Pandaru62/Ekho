@@ -1,5 +1,7 @@
 from sqlalchemy import text
-from ekho.database.session import engine, SessionLocal
+
+from ekho.database.session import SessionLocal, engine
+
 
 def test_connection() -> None:
     with engine.connect() as connection:
@@ -16,4 +18,3 @@ def test_foreign_keys() -> None:
         result = connection.execute(text("PRAGMA foreign_keys"))
         enabled = result.scalar_one()
         assert enabled == 1, "Foreign keys are disabled"
-        print("Foreign keys enabled")
