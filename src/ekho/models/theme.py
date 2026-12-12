@@ -1,4 +1,5 @@
 from typing import TYPE_CHECKING
+
 from sqlalchemy import CheckConstraint, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -6,6 +7,7 @@ from ekho.database.base import Base
 
 if TYPE_CHECKING:
     from .theme_translation import ThemeTranslation
+    from .word import Word
 
 
 class Theme(Base):
@@ -48,4 +50,10 @@ class Theme(Base):
         back_populates="theme",
         passive_deletes=True,
         cascade="all, delete-orphan",
+    )
+    
+    words: Mapped[list["Word"]] = relationship(
+        secondary="word_theme",
+        passive_deletes=True,
+        back_populates="themes"
     )

@@ -109,3 +109,208 @@ def test_translation_theme() -> None:
     assert theme.translations == [translation]
     assert language.theme_translations == [translation]
     
+def test_word_theme() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation=""
+    )
+    
+    theme = Theme(
+        reference="house"
+    )
+    
+    word.themes.append(theme)
+
+    assert word.themes == [theme]
+    assert theme.words == [word]
+    
+def test_theme_word() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation=""
+    )
+    
+    theme = Theme(
+        reference="house"
+    )
+    
+    theme.words.append(word)
+
+    assert theme.words == [word]
+    assert word.themes == [theme]
+    
+def test_word_has_themes() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation=""
+    )
+    
+    theme1 = Theme(
+        reference="house"
+    )
+    theme2 = Theme(
+        reference="building"
+    )
+    
+    word.themes.append(theme1)
+    word.themes.append(theme2)
+
+    assert word.themes == [theme1, theme2]
+    assert theme1.words == [word]
+    assert theme2.words == [word]
+    
+def test_remove_word_theme_association() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation=""
+    )
+    
+    theme1 = Theme(
+        reference="house"
+    )
+    theme2 = Theme(
+        reference="building"
+    )
+    
+    word.themes.append(theme1)
+    word.themes.append(theme2)
+
+    assert word.themes == [theme1, theme2]
+    assert theme1.words == [word]
+    assert theme2.words == [word]
+    
+    word.themes.remove(theme1)
+    
+    assert word.themes == [theme2]
+    assert theme1.words == []
+    assert theme2.words == [word]
+
+def test_word_translation_as_first() -> None:
+    
+    word_gr = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    word_fr = Word(
+        word="La maison",
+        disambiguation=""
+    )
+    
+    word_gr.translations_as_first.append(word_fr)
+
+    assert word_gr.translations_as_first == [word_fr]
+    assert word_fr in word_gr.translations
+    assert word_fr.translations_as_second == [word_gr]
+    assert word_gr in word_fr.translations
+    
+def test_word_translation_as_second() -> None:
+    
+    word_gr = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    word_fr = Word(
+        word="La maison",
+        disambiguation=""
+    )
+    
+    word_fr.translations_as_second.append(word_gr)
+
+    assert word_fr.translations_as_second == [word_gr]
+    assert word_gr in word_fr.translations
+    assert word_gr.translations_as_first == [word_fr]
+    assert word_fr in word_gr.translations
+    
+def test_word_in_both_translations() -> None:
+    
+    word_fr = Word(
+        word="La maison",
+        disambiguation=""
+    )
+    
+    word_gr = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    word_eng = Word(
+        word="The house",
+        disambiguation=""
+    )
+    
+    word_gr.translations_as_first.append(word_eng)
+    word_gr.translations_as_second.append(word_fr)
+    
+    assert word_gr.translations_as_first == [word_eng]
+    assert word_gr.translations_as_second == [word_fr]
+
+    assert len(word_gr.translations) == 2
+    assert word_fr in word_gr.translations
+    assert word_eng in word_gr.translations
+
+def test_word_translation_deletion() -> None:
+    
+    word_fr = Word(
+        word="La maison",
+        disambiguation=""
+    )
+    
+    word_gr = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    word_eng = Word(
+        word="The house",
+        disambiguation=""
+    )
+    
+    word_gr.translations_as_first.append(word_eng)
+    word_gr.translations_as_second.append(word_fr)
+    
+    assert word_gr.translations_as_first == [word_eng]
+    assert word_gr.translations_as_second == [word_fr]
+
+    assert len(word_gr.translations) == 2
+    assert word_fr in word_gr.translations
+    assert word_eng in word_gr.translations
+    
+    word_gr.translations_as_first.remove(word_eng)
+    
+    assert word_gr.translations_as_first == []
+    assert word_gr.translations_as_second == [word_fr]
+
+    assert len(word_gr.translations) == 1
+    assert word_fr in word_gr.translations
+    assert word_eng not in word_gr.translations
+    assert word_eng.translations_as_second == []
+    assert word_eng.translations == []
+
+def test_no_transitivity_translation() -> None:
+    
+    word_fr = Word(
+        word="La maison",
+        disambiguation=""
+    )
+    
+    word_gr = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    word_eng = Word(
+        word="The house",
+        disambiguation=""
+    )
+    
+    word_gr.translations_as_first.append(word_eng)
+    word_gr.translations_as_second.append(word_fr)
+    
+    assert len(word_gr.translations) == 2
+    assert len(word_fr.translations) == 1
+    assert len(word_eng.translations) == 1
+    
+    assert word_fr not in word_eng.translations
+    assert word_eng not in word_fr.translations
