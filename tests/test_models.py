@@ -1,4 +1,4 @@
-from ekho.models import Language, Theme, ThemeTranslation, Word
+from ekho.models import AudioResource, Language, Theme, ThemeTranslation, Word
 
 
 def test_word_language_relationship() -> None:
@@ -314,3 +314,156 @@ def test_no_transitivity_translation() -> None:
     
     assert word_fr not in word_eng.translations
     assert word_eng not in word_fr.translations
+
+def test_word_audio() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    audioResource = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        text="Το σπίτι",
+        file_path="audio/house001",
+        voice="el-GR-AthinaNeural",
+        rate_percent=-30,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+    
+    word.audios.append(audioResource)
+    
+    assert word.audios == [audioResource]
+    assert word in audioResource.words
+    
+def test_audio_word() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    audioResource = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        text="Το σπίτι",
+        file_path="audio/house001",
+        voice="el-GR-AthinaNeural",
+        rate_percent=-30,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+    
+    audioResource.words.append(word)
+    
+    assert word.audios == [audioResource]
+    assert word in audioResource.words
+
+def test_word_has_multiple_audios() -> None:
+    word = Word(
+        word="Το σπίτι",
+        disambiguation="",
+    )
+    
+    audioResource1 = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        text="Το σπίτι",
+        file_path="audio/house001",
+        voice="el-GR-AthinaNeural",
+        rate_percent=-30,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+    
+    audioResource2 = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy",
+        text="Το σπίτι",
+        file_path="audio/house001",
+        voice="el-GR-AthinaNeural",
+        rate_percent=-20,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+    
+    audioResource3 = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyz",
+        text="Το σπίτι",
+        file_path="audio/house001",
+        voice="el-GR-NestorasNeural",
+        rate_percent=-20,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+
+    word.audios = [audioResource1, audioResource2]
+    word.audios.append(audioResource3)
+    
+    assert word.audios == [audioResource1, audioResource2, audioResource3]
+    assert word in audioResource1.words
+    assert word in audioResource2.words
+    assert word in audioResource3.words
+    
+def test_audio_has_multiple_words() -> None:
+    word1 = Word(
+        word="avocat",
+        disambiguation="",
+    )
+    
+    word2 = Word(
+        word="avocat",
+        disambiguation="",
+    )
+    
+    audioResource = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        text="ποιο",
+        file_path="audio/4465145484",
+        voice="fr-FR-AthinaNeural",
+        rate_percent=-30,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+
+    word1.audios = [audioResource]
+    word2.audios = [audioResource]
+    
+    assert audioResource in word1.audios
+    assert audioResource in word2.audios
+    assert word1 in audioResource.words
+    assert word2 in audioResource.words
+    
+def test_remove_word_audio_association() -> None:
+    word1 = Word(
+        word="avocat",
+        disambiguation="",
+    )
+    
+    word2 = Word(
+        word="avocat",
+        disambiguation="",
+    )
+    
+    audioResource = AudioResource(
+        hash="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        text="avocat",
+        file_path="audio/4465145484",
+        voice="fr-FR-AthinaNeural",
+        rate_percent=-30,
+        duration_ms=1500,
+        provider="edge-tts",
+    )
+
+    word1.audios = [audioResource]
+    word2.audios = [audioResource]
+    
+    assert audioResource in word1.audios
+    assert audioResource in word2.audios
+    assert word1 in audioResource.words
+    assert word2 in audioResource.words
+    
+    audioResource.words.remove(word1)
+        
+    assert audioResource not in word1.audios
+    assert audioResource in word2.audios
+    assert word1 not in audioResource.words
+    assert word2 in audioResource.words
+    
+    

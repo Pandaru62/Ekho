@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ekho.database.base import Base
 
 if TYPE_CHECKING:
+    from .audio_resource import AudioResource
     from .language import Language
     from .theme import Theme
     
@@ -67,4 +68,10 @@ class Word(Base):
         secondaryjoin=id == word_translation.c.word_1_id,
         back_populates="translations_as_first",
         passive_deletes=True,
+    )
+    
+    audios: Mapped[list["AudioResource"]] = relationship(
+        secondary="word_audio",
+        passive_deletes=True,
+        back_populates="words"
     )
