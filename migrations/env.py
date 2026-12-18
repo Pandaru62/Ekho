@@ -6,7 +6,7 @@ from alembic import context
 import ekho.models  # noqa: F401
 from ekho.config import DATABASE_URL
 from ekho.database.base import Base
-from ekho.database.session import engine
+from ekho.database.events import engine
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
