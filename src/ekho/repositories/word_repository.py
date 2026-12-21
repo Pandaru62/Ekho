@@ -12,7 +12,7 @@ class WordRepository:
     def get_by_id(self, word_id: int) -> Word | None:
         return self.session.get(Word, word_id)
 
-    def get_by_identity(self, language_id: int, word: str, disambiguation: str) -> Word | None:
+    def get_by_identity(self, language_id: int, word: str, disambiguation: str = "") -> Word | None:
         statement = select(Word).where(
             Word.language_id == language_id,
             Word.word == word,
@@ -27,16 +27,16 @@ class WordRepository:
             Word.language_id == language_id
         )
 
-        return self.session.scalars(statement).all()
+        return list(self.session.scalars(statement).all())
 
-    def create(self, language_id: int, word: str, disambiguation: str) -> Word:
-        language = Word(
+    def create(self, language_id: int, word: str, disambiguation: str = "") -> Word:
+        new_word = Word(
             language_id=language_id,
             word=word,
             disambiguation=disambiguation,
         )
 
-        self.session.add(language)
+        self.session.add(new_word)
         self.session.flush()
 
-        return language
+        return new_word

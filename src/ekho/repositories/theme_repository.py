@@ -19,15 +19,15 @@ class ThemeRepository:
 
         return self.session.scalars(statement).one_or_none()
 
-    def get_children(self, parent_theme_id: str) -> list[Theme]:
+    def get_children(self, parent_theme_id: int) -> list[Theme]:
         statement = select(Theme).where(
             Theme.parent_theme_id == parent_theme_id
         )
 
-        return self.session.scalars(statement).all()
+        return list(self.session.scalars(statement).all())
 
 
-    def create(self, reference: str, parent_theme_id: str | None = None) -> Theme:
+    def create(self, reference: str, parent_theme_id: int | None = None) -> Theme:
         theme = Theme(
             reference=reference,
             parent_theme_id=parent_theme_id
