@@ -25,7 +25,7 @@ def test_rollback_preserves_committed_data(
     language_factory: Callable[..., Language],
 ) -> None:
 
-    greek = language_factory()
+    language_factory()
     test_session.commit()
     
     language_factory(code="fr", name="Français")

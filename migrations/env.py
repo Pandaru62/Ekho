@@ -6,7 +6,6 @@ from alembic import context
 import ekho.models  # noqa: F401
 from ekho.config import DATABASE_URL
 from ekho.database.base import Base
-from ekho.database.events import engine
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -54,17 +53,27 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    with engine.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            render_as_batch=True,
-        )
+def do_run_migrations(connection):
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        render_as_batch=True,
+    )
 
-        with context.begin_transaction():
-            context.run_migrations()
+    with context.begin_transaction():
+        context.run_migrations()
 
+
+def run_migrations_online():
+    connection = config.attributes.get("connection")
+
+    if connection is not None:
+        do_run_migrations(connection)
+    else:
+        from ekho.database.session import engine
+
+        with engine.connect() as connection:
+            do_run_migrations(connection)
 
 if context.is_offline_mode():
     run_migrations_offline()

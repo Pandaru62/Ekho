@@ -76,7 +76,7 @@ def test_delete_theme_cascades(
 
     greek = language_factory()
     theme = theme_factory(reference="house")
-    theme_tr = theme_translation_factory(theme=theme, language=greek, label="σπίτι")
+    theme_translation_factory(theme=theme, language=greek, label="σπίτι")
     spiti = word_factory(language=greek)
     spiti.themes.append(theme)
 

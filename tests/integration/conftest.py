@@ -1,12 +1,15 @@
 from collections.abc import Callable, Generator
+from pathlib import Path
 
 import pytest
+from alembic.config import Config
 from sqlalchemy import create_engine, event
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 import ekho.models  # noqa: F401
+from ekho.config import BASE_DIR
 from ekho.database.base import Base
 from ekho.database.events import enable_foreign_keys
 from ekho.models import AudioResource, Language, Theme, ThemeTranslation, Word
@@ -181,3 +184,43 @@ def audio_resource_factory(
         return audio_resource
 
     return create_audio_resource
+
+def test_example(tmp_path: Path):
+    file_path = tmp_path / "example.txt"
+
+    file_path.write_text("Hello Ekho")
+
+    assert file_path.exists()
+    
+@pytest.fixture
+def migration_config(
+    tmp_path: Path,
+) -> Generator[tuple[Config, Connection]]:
+
+    database_path = tmp_path / "migrations.db"
+
+    engine = create_engine(
+        f"sqlite:///{database_path.as_posix()}"
+    )
+
+    try:
+        event.listen(
+            engine,
+            "connect",
+            enable_foreign_keys,
+        )
+
+        config = Config(str(BASE_DIR / "alembic.ini"))
+
+        config.set_main_option(
+            "script_location",
+            str(BASE_DIR / "migrations"),
+        )
+
+        with engine.connect() as connection:
+            config.attributes["connection"] = connection
+
+            yield config, connection
+
+    finally:
+        engine.dispose()
