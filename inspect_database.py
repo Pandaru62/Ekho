@@ -2,7 +2,7 @@ from pprint import pprint
 
 from sqlalchemy import inspect
 
-from ekho.database.session import engine
+from ekho.database.events import engine
 
 inspector = inspect(engine)
 
